@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "أوقات الصلاة",
+    "slug": "awqat-salat",
+    "scheme": "awqatsalat",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "tn.chaabani.awqatsalat",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Votre position sert uniquement à calculer les horaires de prière et la Qibla. Elle ne quitte jamais votre téléphone."
+      }
+    },
+    "android": {
+      "package": "tn.chaabani.awqatsalat",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "SCHEDULE_EXACT_ALARM",
+        "RECEIVE_BOOT_COMPLETED"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-foreground.png",
+        "backgroundColor": "#0E5DB0",
+        "monochromeImage": "./assets/brand/logo-mono.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-localization",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Votre position sert uniquement à calculer les horaires de prière et la Qibla. Elle ne quitte jamais votre téléphone."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/brand/logo-mono.png",
+          "color": "#1B66B3",
+          "sounds": []
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/adaptive-foreground.png",
+          "imageWidth": 200,
+          "backgroundColor": "#0E5DB0"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "supportsRTL": true
+    },
+    "icon": "./assets/brand/icon.png"
+  }
+}

@@ -1,0 +1,9 @@
+# Fins de ligne normalisées (le développement se fait sous Windows)
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.m4a binary
+*.caf binary
+*.ttf binary

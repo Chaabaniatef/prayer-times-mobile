@@ -1,0 +1,45 @@
+# Dépendances
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Dossiers natifs générés par « expo prebuild » (on reste en Continuous Native Generation)
+/ios
+/android
+
+# Builds et signatures (ne jamais committer)
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.apk
+*.aab
+*.ipa
+google-services.json
+GoogleService-Info.plist
+
+# Secrets / environnement
+.env
+.env*.local
+
+# Tests et outils
+coverage/
+*.tsbuildinfo
+.metro-health-check*
+
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+npm-debug.*
+yarn-debug.*
+yarn-error.*

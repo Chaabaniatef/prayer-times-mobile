@@ -1,0 +1,159 @@
+{
+  "tabs": {
+    "today": "Today",
+    "qibla": "Qibla",
+    "calendar": "Calendar",
+    "settings": "Settings"
+  },
+  "prayers": {
+    "imsak": "Imsak",
+    "fajr": "Fajr",
+    "sunrise": "Sunrise",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "midnight": "Midnight"
+  },
+  "today": {
+    "nextIn": "{{prayer}} in",
+    "at": "at {{time}}",
+    "h": "h",
+    "min": "min",
+    "fajrEnds": "Fajr ends in",
+    "sunriseAt": "sunrise at {{time}}",
+    "nextAfter": "Next prayer: {{prayer}} at {{time}}",
+    "chooseCity": "Tunis by default. Tap to choose your city.",
+    "notAvailable": "This time does not occur today at this latitude."
+  },
+  "qibla": {
+    "title": "Qibla",
+    "from": "From {{city}}",
+    "fromNorth": "from true north",
+    "distance": "Distance",
+    "km": "{{km}} km",
+    "compass": "Compass",
+    "good": "Accurate",
+    "medium": "Fair",
+    "bad": "Needs calibration",
+    "hint": "Turn your phone until the gold dot is at the top.",
+    "calibrate": "Move your phone in a figure 8 to calibrate the compass.",
+    "noCompass": "No compass here: use the angle from north.",
+    "denied": "Allow location to use the compass."
+  },
+  "settings": {
+    "title": "Settings",
+    "place": "Location",
+    "city": "City",
+    "gps": "by GPS",
+    "method": "Method",
+    "methodAuto": "{{name}} (suggested)",
+    "asr": "Asr",
+    "asrStandard": "Standard",
+    "asrHanafi": "Hanafi",
+    "reminders": "Reminders",
+    "sound": {
+      "off": "Off",
+      "default": "Notification",
+      "adhan": "Adhan"
+    },
+    "before": "Remind before",
+    "beforeNone": "None",
+    "beforeMin": "{{min}} min before",
+    "display": "Display",
+    "language": "Language",
+    "languages": {
+      "system": "Same as phone",
+      "ar": "العربية",
+      "fr": "Français",
+      "en": "English"
+    },
+    "restart": "Close and reopen the app to switch to or from Arabic.",
+    "animatedSky": "Animated sky",
+    "hijri": "Hijri date",
+    "hijriOffset": "Adjustment: {{n}} day(s)",
+    "about": "About",
+    "aboutText": "Everything is calculated on your phone. No data collected. Cities: GeoNames (CC BY 4.0).",
+    "notifOff": "Notifications are turned off in your phone settings.",
+    "notifWeb": "Reminders only work on a phone."
+  },
+  "city": {
+    "title": "Choose a city",
+    "search": "Search for a city",
+    "useGps": "Use my location",
+    "locating": "Finding your location…",
+    "denied": "Location denied. Choose a city from the list.",
+    "unavailable": "Location not available right now. Try again or choose a city.",
+    "empty": "No city found. Try another spelling."
+  },
+  "method": {
+    "title": "Calculation method",
+    "proposed": "Suggested for {{country}}",
+    "auto": "Automatic by country"
+  },
+  "methods": {
+    "TUNISIA": "Tunisia (INM, meteo.tn)",
+    "MWL": "Muslim World League (18° / 17°)",
+    "UOIF": "UOIF, France (12°)",
+    "ISNA": "ISNA, North America (15°)",
+    "ALGERIA": "Algeria",
+    "MOROCCO": "Morocco",
+    "EGYPT": "Egypt",
+    "UMM_AL_QURA": "Umm al-Qura, Makkah",
+    "DIYANET": "Diyanet, Turkey",
+    "DUBAI": "Dubai",
+    "QATAR": "Qatar",
+    "KUWAIT": "Kuwait",
+    "GULF": "Gulf region",
+    "KARACHI": "Karachi",
+    "JORDAN": "Jordan",
+    "SINGAPORE": "Singapore",
+    "JAKIM": "JAKIM, Malaysia",
+    "KEMENAG": "Kemenag, Indonesia",
+    "RUSSIA": "Russia",
+    "PORTUGAL": "Portugal",
+    "TEHRAN": "Tehran (Shia)",
+    "JAFARI": "Jafari (Shia)"
+  },
+  "notif": {
+    "title": "{{prayer}}",
+    "earlyTitle": "{{prayer}} in {{min}} min",
+    "body": "{{time}} in {{city}}"
+  },
+  "common": {
+    "todo": "Coming soon",
+    "back": "Back"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "today": "Today",
+    "prev": "Previous month",
+    "next": "Next month",
+    "estimated": "Calculated date: it may differ by a day from the official announcement.",
+    "events": {
+      "newYear": "Islamic New Year",
+      "ashura": "Ashura",
+      "mawlid": "Mawlid (the Prophet's birthday)",
+      "ramadan": "Start of Ramadan",
+      "laylatAlQadr": "Laylat al-Qadr (estimated)",
+      "eidFitr": "Eid al-Fitr",
+      "arafah": "Day of Arafah",
+      "eidAdha": "Eid al-Adha"
+    }
+  },
+  "welcome": {
+    "title": "Welcome",
+    "intro": "Prayer times calculated on your phone, with no account and no ads.",
+    "language": "Language",
+    "place": "Your city",
+    "useGps": "Use my location",
+    "pickCity": "Choose from the list",
+    "methodNote": "Method: {{method}}. You can change it in Settings.",
+    "reminders": "Reminders",
+    "remindersText": "A beep at the time of each prayer.",
+    "enable": "Turn on reminders",
+    "enabled": "Reminders on",
+    "denied": "Reminders denied. You can turn them on in your phone settings.",
+    "start": "Start"
+  }
+}
