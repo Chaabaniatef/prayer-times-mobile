@@ -3,7 +3,7 @@
 Application mobile (Android et iOS) d'horaires de prière : exacte, hors ligne, sans pub ni pistage.
 Elle réutilise le moteur [islamic-prayer-times-engine](https://github.com/Chaabaniatef/islamic-prayer-times-engine) (24 méthodes, fuseaux IANA, méthode Tunisie alignée sur l'INM avec l'altitude).
 
-> **Statut : MVP en cours.** Fait : écran Aujourd'hui sur le ciel du moment, date hégirienne, choix de ville (recherche hors ligne ou GPS), méthode de calcul, Asr, Qibla avec boussole, rappels programmés (un simple bip pour l'instant, fenêtre glissante), calendrier mensuel grégorien + hégirien avec les fêtes, écran d'accueil au premier lancement, langues ar / fr / en. Reste : son d'adhan, transition animée du ciel, test sur téléphone.
+> **Statut : MVP en cours.** Fait : écran Aujourd'hui sur le ciel du moment, date hégirienne, choix de ville (recherche hors ligne ou GPS), méthode de calcul, Asr, Qibla avec boussole, rappels programmés (un simple bip pour l'instant, fenêtre glissante), écran d'accueil au premier lancement, mode Ramadan (iftar, imsak, rappel du shour), ciel animé, taille du texte, notification permanente et widget Android (APK uniquement), adhan tunisien prêt (fichier son à ajouter, voir assets/sounds/README.md), langues ar / fr / en. Calendrier écrit mais masqué pour l'instant. Reste : test sur téléphone (APK via `eas build`).
 
 ## Documents
 

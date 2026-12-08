@@ -60,3 +60,62 @@ export function countdown(from: Date, to: Date): { hours: number; minutes: numbe
   const total = Math.max(0, Math.ceil((to.getTime() - from.getTime()) / 1000));
   return { hours: Math.floor(total / 3600), minutes: Math.floor(total / 60) % 60, seconds: total % 60 };
 }
+
+// ——— Ciel animé : transition douce d'un ciel au suivant ———
+
+/** Durée de la transition, centrée sur l'heure de la prière (ou du lever, de minuit). */
+export const BLEND_MIN = 40;
+const STOPS = [0, 0.2, 0.4, 0.6, 0.8, 1];
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const hex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+
+/** Couleur d'un dégradé à une position (0 = haut, 1 = horizon). */
+export function sampleSky(sky: Sky, pos: number): string {
+  const { colors, locations } = sky;
+  if (pos <= locations[0]) return colors[0];
+  for (let i = 1; i < colors.length; i++) {
+    if (pos <= locations[i]) {
+      const f = (pos - locations[i - 1]) / (locations[i] - locations[i - 1] || 1);
+      const a = rgb(colors[i - 1]);
+      const b = rgb(colors[i]);
+      return hex(a.map((v, k) => v + (b[k] - v) * f));
+    }
+  }
+  return colors[colors.length - 1];
+}
+
+/** Mélange deux ciels (f = 0 : premier, f = 1 : second). */
+export function blendSkies(a: Sky, b: Sky, f: number): Sky {
+  const colors = STOPS.map((p) => {
+    const ca = rgb(sampleSky(a, p));
+    const cb = rgb(sampleSky(b, p));
+    return hex(ca.map((v, k) => v + (cb[k] - v) * f));
+  }) as Sky['colors'];
+  return { colors, locations: [...STOPS] as Sky['locations'], sheet: f < 0.5 ? a.sheet : b.sheet };
+}
+
+/** Ciel à afficher : celui de la période, ou un mélange autour d'un changement de période. */
+export function skyAt(times: PrayerTime[], now: Date, animated: boolean): { period: SkyPeriod; sky: Sky } {
+  const period = skyPeriod(times, now);
+  if (!animated) return { period, sky: SKIES[period] };
+  const at = (k: PrayerTime['key']) => times.find((t) => t.key === k)?.at?.getTime();
+  const changes: [PrayerTime['key'], SkyPeriod, SkyPeriod][] = [
+    ['fajr', 'night', 'fajr'],
+    ['sunrise', 'fajr', 'morning'],
+    ['dhuhr', 'morning', 'dhuhr'],
+    ['asr', 'dhuhr', 'asr'],
+    ['maghrib', 'asr', 'maghrib'],
+    ['isha', 'maghrib', 'isha'],
+    ['midnight', 'isha', 'night'],
+  ];
+  const half = (BLEND_MIN / 2) * 60_000;
+  const n = now.getTime();
+  for (const [key, from, to] of changes) {
+    const t = at(key);
+    if (t === undefined || Math.abs(n - t) >= half) continue;
+    const f = (n - (t - half)) / (2 * half);
+    return { period, sky: blendSkies(SKIES[from], SKIES[to], f) };
+  }
+  return { period, sky: SKIES[period] };
+}

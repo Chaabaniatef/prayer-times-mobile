@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { prayerTimesFor, type PrayerTime } from '../services/prayerTimes';
 import { useSettings } from '../state/settings';
-import { SKIES, skyPeriod, type Sky, type SkyPeriod } from '../theme/sky';
+import { skyAt, type Sky, type SkyPeriod } from '../theme/sky';
 import { useNow } from './useNow';
 
 /** Date locale AAAA-MM-JJ d'un instant dans un fuseau. */
@@ -25,6 +25,6 @@ export function usePrayerDay(tickMs = 30_000): { now: Date; day: string; times: 
     () => prayerTimesFor(enginePlace, day, { method, asrFactor: settings.asrFactor, highLatRule: settings.highLatRule }),
     [enginePlace, day, method, settings.asrFactor, settings.highLatRule],
   );
-  const period = skyPeriod(times, now);
-  return { now, day, times, period, sky: SKIES[period], method };
+  const { period, sky } = skyAt(times, now, settings.animatedSky);
+  return { now, day, times, period, sky, method };
 }

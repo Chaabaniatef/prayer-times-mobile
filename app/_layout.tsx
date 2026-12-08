@@ -1,6 +1,7 @@
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import {
   ReadexPro_200ExtraLight,
   ReadexPro_300Light,
@@ -30,6 +31,7 @@ function AppShell() {
     if (ready && fontsLoaded) SplashScreen.hideAsync();
   }, [ready, fontsLoaded]);
 
+
   if (!ready || !fontsLoaded) return null;
 
   return (
@@ -52,3 +54,31 @@ export default function RootLayout() {
     </SettingsProvider>
   );
 }
+
+/** Erreur pendant l'affichage : on montre le message au lieu de fermer l'app. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => undefined);
+  }, []);
+  return (
+    <ScrollView contentContainerStyle={errorStyles.box}>
+      <Text style={errorStyles.title}>Une erreur est survenue</Text>
+      <Text style={errorStyles.text} selectable>
+        {error.message}
+        {'\n\n'}
+        {(error.stack ?? '').split('\n').slice(0, 10).join('\n')}
+      </Text>
+      <Pressable onPress={retry} style={errorStyles.button} accessibilityRole="button">
+        <Text style={errorStyles.buttonText}>Réessayer</Text>
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+const errorStyles = StyleSheet.create({
+  box: { flexGrow: 1, justifyContent: 'center', padding: 24, backgroundColor: '#111A45' },
+  title: { color: '#FFFFFF', fontSize: 20, marginBottom: 12 },
+  text: { color: '#FFE29A', fontSize: 12 },
+  button: { marginTop: 20, backgroundColor: '#FFFFFF', borderRadius: 20, paddingVertical: 10, alignItems: 'center' },
+  buttonText: { color: '#1B66B3', fontSize: 15 },
+});

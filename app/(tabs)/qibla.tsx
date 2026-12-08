@@ -46,7 +46,8 @@ const rot = (deg: number) => `rotate(${deg} ${C} ${C})`;
 export default function QiblaScreen() {
   const { t, i18n } = useTranslation();
   const { sky } = usePrayerDay();
-  const { place } = useSettings();
+  const { place, settings } = useSettings();
+  const k = settings.textScale;
   const compass = useHeading();
 
   const bearing = qiblaBearing(place.lat, place.lng);
@@ -62,8 +63,8 @@ export default function QiblaScreen() {
 
   return (
     <SkyBackground sky={sky} style={styles.screen}>
-      <Text style={[styles.title, fonts.semibold]}>{t('qibla.title')}</Text>
-      <Text style={[styles.sub, fonts.regular]}>{t('qibla.from', { city })}</Text>
+      <Text style={[styles.title, fonts.semibold, { fontSize: 28 * k }]}>{t('qibla.title')}</Text>
+      <Text style={[styles.sub, fonts.regular, { fontSize: 13 * k }]}>{t('qibla.from', { city })}</Text>
 
       <View style={styles.dial}>
         <Svg width={SIZE} height={SIZE} viewBox="0 0 260 260">
@@ -87,19 +88,19 @@ export default function QiblaScreen() {
       </View>
 
       <Text style={[styles.deg, fonts.extralight]}>{fmt(bearing, 1)}°</Text>
-      <Text style={[styles.hint, fonts.regular]}>
+      <Text style={[styles.hint, fonts.regular, { fontSize: 14 * k, lineHeight: 20 * k }]}>
         {compass.state === 'ok' ? (quality === 'bad' ? t('qibla.calibrate') : t('qibla.hint')) : compass.state === 'denied' ? t('qibla.denied') : compass.state === 'none' ? `${t('qibla.fromNorth')}. ${t('qibla.noCompass')}` : ''}
       </Text>
 
       <View style={styles.sheet}>
         <View style={styles.cell}>
-          <Text style={[styles.cellLabel, fonts.regular]}>{t('qibla.distance')}</Text>
-          <Text style={[styles.cellValue, fonts.semibold]}>{t('qibla.km', { km: fmt(km) })}</Text>
+          <Text style={[styles.cellLabel, fonts.regular, { fontSize: 13 * k }]}>{t('qibla.distance')}</Text>
+          <Text style={[styles.cellValue, fonts.semibold, { fontSize: 18 * k }]}>{t('qibla.km', { km: fmt(km) })}</Text>
         </View>
         {quality && (
           <View style={styles.cell}>
-            <Text style={[styles.cellLabel, fonts.regular]}>{t('qibla.compass')}</Text>
-            <Text style={[styles.cellValue, fonts.semibold]}>{t(`qibla.${quality}`)}</Text>
+            <Text style={[styles.cellLabel, fonts.regular, { fontSize: 13 * k }]}>{t('qibla.compass')}</Text>
+            <Text style={[styles.cellValue, fonts.semibold, { fontSize: 18 * k }]}>{t(`qibla.${quality}`)}</Text>
           </View>
         )}
       </View>

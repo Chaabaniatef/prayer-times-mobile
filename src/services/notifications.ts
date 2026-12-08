@@ -6,17 +6,21 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 
+import { adhanInfo } from './adhan';
 import type { PrayerTime } from './prayerTimes';
 import type { AlertKind, FardKey } from '../storage/settings';
 
 export const IOS_PENDING_LIMIT = 64;
 export const SAFETY_MARGIN = 4;
 export const CHANNEL_DEFAULT = 'prayers';
-export const CHANNEL_ADHAN = 'prayers-adhan';
+// Les canaux Android ne peuvent plus changer de son une fois créés : changer l'id si le son change.
+export const CHANNEL_ADHAN = 'adhan-tn-v1';
+export const CHANNEL_ADHAN_FAJR = 'adhan-tn-fajr-v1';
 const FARD: FardKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
 export interface PlannedAlert {
-  key: FardKey;
+  /** Prière, ou 'suhoor' pour le rappel du shour en ramadan. */
+  key: FardKey | 'suhoor';
   at: Date;
   kind: Exclude<AlertKind, 'off'>;
   /** true pour un rappel X minutes avant la prière. */
@@ -57,9 +61,19 @@ export async function ensurePermission(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL_DEFAULT, {
-      name: 'Prières', importance: Notifications.AndroidImportance.HIGH, sound: 'default',
+      name: 'Prières (bip)', importance: Notifications.AndroidImportance.HIGH, sound: 'default',
     });
-    // Plus tard : canal CHANNEL_ADHAN avec un son d'adhan (voir assets/sounds/README.md).
+    const adhan = adhanInfo();
+    if (adhan) {
+      await Notifications.setNotificationChannelAsync(CHANNEL_ADHAN, {
+        name: 'Adhan', importance: Notifications.AndroidImportance.MAX, sound: adhan.main,
+        audioAttributes: { usage: Notifications.AndroidAudioUsage.ALARM },
+      });
+      await Notifications.setNotificationChannelAsync(CHANNEL_ADHAN_FAJR, {
+        name: 'Adhan du Fajr', importance: Notifications.AndroidImportance.MAX, sound: adhan.fajr,
+        audioAttributes: { usage: Notifications.AndroidAudioUsage.ALARM },
+      });
+    }
   }
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
@@ -76,14 +90,21 @@ export async function rescheduleAll(
   const perm = await Notifications.getPermissionsAsync();
   if (!perm.granted) return 0;
   await Notifications.cancelAllScheduledNotificationsAsync();
+  const adhan = adhanInfo();
   for (const a of planned) {
     const { title, body } = texts(a);
+    const useAdhan = a.kind === 'adhan' && !a.early && adhan !== null;
+    const fajr = a.key === 'fajr';
     await Notifications.scheduleNotificationAsync({
-      content: { title, body, sound: 'default', data: { prayer: a.key, early: a.early } },
+      content: {
+        title, body,
+        sound: useAdhan ? (fajr ? adhan.fajr : adhan.main) : 'default',
+        data: { prayer: a.key, early: a.early },
+      },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: a.at,
-        channelId: CHANNEL_DEFAULT, // un simple bip pour l'instant
+        channelId: useAdhan ? (fajr ? CHANNEL_ADHAN_FAJR : CHANNEL_ADHAN) : CHANNEL_DEFAULT,
       },
     });
   }

@@ -12,3 +12,9 @@ test('enregistrement puis relecture', async () => {
   await saveSettings({ ...DEFAULT_SETTINGS, asrFactor: 2 });
   expect((await loadSettings()).asrFactor).toBe(2);
 });
+
+test("« adhan » redevient un bip si l'app ne contient pas le son", () => {
+  expect(migrate({ alerts: { fajr: 'adhan' } }, false).alerts.fajr).toBe('default');
+  expect(migrate({ alerts: { fajr: 'adhan' } }, true).alerts.fajr).toBe('adhan');
+  expect(migrate({}).ramadan).toBe('auto');
+});

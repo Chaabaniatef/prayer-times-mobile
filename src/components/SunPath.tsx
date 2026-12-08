@@ -9,6 +9,10 @@ interface Props {
   labels: Record<string, string>;
   width: number;
   height?: number;
+  /** Taille du texte (réglage de l'app). */
+  scale?: number;
+  /** Prière mise en évidence (la prochaine). */
+  highlight?: PrayerTime['key'];
 }
 
 type Pt = { x: number; y: number };
@@ -18,7 +22,7 @@ type Pt = { x: number; y: number };
  * Au-dessus de l'horizon : du lever (Chourouk) au coucher (Maghreb), avec Dohr et Asr.
  * Sous l'horizon : Fajr avant le lever (à gauche) et Icha après le coucher (à droite).
  */
-export function SunPath({ times, now, labels, width, height = 128 }: Props) {
+export function SunPath({ times, now, labels, width, height = 128, scale = 1, highlight }: Props) {
   const t = (k: PrayerTime['key']) => times.find((x) => x.key === k)?.at?.getTime();
   const fajr = t('fajr');
   const rise = t('sunrise');
@@ -81,15 +85,17 @@ export function SunPath({ times, now, labels, width, height = 128 }: Props) {
       {marks.map(({ key, p, ly, anchor }) => {
         const passed = (t(key) ?? 0) <= nowMs;
         const secondary = key === 'sunrise'; // le lever n'est pas une prière
+        const hot = key === highlight;
         return [
+          hot ? <Circle key={`${key}-h`} cx={p.x} cy={p.y} r={8} fill="none" stroke={ui.sun} strokeWidth={2} /> : null,
           <Circle key={`${key}-c`} cx={p.x} cy={p.y} r={secondary ? 2.5 : 3.5} fill={passed ? ui.onSky : 'none'} stroke={ui.onSky} strokeWidth={1.5} />,
           <SvgText
             key={`${key}-t`}
             x={anchor === 'start' ? p.x - 4 : anchor === 'end' ? p.x + 4 : p.x}
-            y={ly}
-            fontSize={secondary ? 10 : 11}
-            fontFamily="ReadexPro_400Regular"
-            fill={ui.onSky}
+            y={hot ? (ly < p.y ? ly - 4 : ly + 4) : ly}
+            fontSize={(secondary ? 10 : hot ? 12.5 : 11) * scale}
+            fontFamily={hot ? 'ReadexPro_600SemiBold' : 'ReadexPro_400Regular'}
+            fill={hot ? ui.sun : ui.onSky}
             fillOpacity={secondary ? 0.75 : 1}
             textAnchor={anchor}
           >

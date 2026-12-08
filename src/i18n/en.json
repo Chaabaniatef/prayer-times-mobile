@@ -24,7 +24,10 @@
     "sunriseAt": "sunrise at {{time}}",
     "nextAfter": "Next prayer: {{prayer}} at {{time}}",
     "chooseCity": "Tunis by default. Tap to choose your city.",
-    "notAvailable": "This time does not occur today at this latitude."
+    "notAvailable": "This time does not occur today at this latitude.",
+    "next": "Next prayer",
+    "fajrEndsShort": "End of Fajr",
+    "in": "in {{clock}}"
   },
   "qibla": {
     "title": "Qibla",
@@ -54,7 +57,7 @@
     "reminders": "Reminders",
     "sound": {
       "off": "Off",
-      "default": "Notification",
+      "default": "Beep",
       "adhan": "Adhan"
     },
     "before": "Remind before",
@@ -75,7 +78,27 @@
     "about": "About",
     "aboutText": "Everything is calculated on your phone. No data collected. Cities: GeoNames (CC BY 4.0).",
     "notifOff": "Notifications are turned off in your phone settings.",
-    "notifWeb": "Reminders only work on a phone."
+    "notifWeb": "Reminders only work on a phone.",
+    "ramadan": "Ramadan",
+    "ramadanMode": "Ramadan mode",
+    "ramadanModes": {
+      "auto": "Automatic",
+      "on": "On",
+      "off": "Off"
+    },
+    "ramadanNote": "Automatic: during the month of Ramadan, the screen shows iftar and imsak.",
+    "suhoor": "Suhoor reminder",
+    "suhoorNone": "None",
+    "suhoorMin": "{{min}} min before imsak",
+    "ongoing": "Persistent notification",
+    "ongoingNote": "Next prayer and countdown in the notification bar.",
+    "textSize": "Text size",
+    "textSizes": {
+      "normal": "Normal",
+      "large": "Large",
+      "xlarge": "Extra large"
+    },
+    "widgetHint": "Widget: long-press the home screen, then Widgets, then أوقات الصلاة."
   },
   "city": {
     "title": "Choose a city",
@@ -155,5 +178,21 @@
     "enabled": "Reminders on",
     "denied": "Reminders denied. You can turn them on in your phone settings.",
     "start": "Start"
+  },
+  "ramadan": {
+    "iftarIn": "Iftar in",
+    "imsakIn": "Imsak in",
+    "badge": "Ramadan {{day}}",
+    "line": "Imsak {{imsak}} · Iftar {{iftar}}",
+    "suhoorTitle": "Suhoor",
+    "suhoorBody": "Imsak at {{time}}, in {{min}} min.",
+    "iftar": "Iftar",
+    "imsak": "Imsak"
+  },
+  "ongoing": {
+    "title": "{{prayer}} at {{time}}"
+  },
+  "widget": {
+    "next": "Next:"
   }
 }
