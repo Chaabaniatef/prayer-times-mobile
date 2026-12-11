@@ -25,6 +25,7 @@ function findSound(name: string): string | null {
 
 const widgets: WithAndroidWidgetsParams = {
   fonts: [
+    './node_modules/@expo-google-fonts/readex-pro/200ExtraLight/ReadexPro_200ExtraLight.ttf',
     './node_modules/@expo-google-fonts/readex-pro/400Regular/ReadexPro_400Regular.ttf',
     './node_modules/@expo-google-fonts/readex-pro/600SemiBold/ReadexPro_600SemiBold.ttf',
   ],
@@ -38,8 +39,9 @@ const widgets: WithAndroidWidgetsParams = {
       targetCellWidth: 4,
       targetCellHeight: 2,
       resizeMode: 'horizontal|vertical',
-      // Le système rappelle le widget toutes les 30 min (minimum Android) ; l'app le met aussi à jour.
-      updatePeriodMillis: 1_800_000,
+      // Batterie : Android recommande au plus une mise à jour par heure. L'app le met aussi à jour
+      // à chaque ouverture ; les 5 horaires du jour restent justes, seule la mise en avant peut avoir du retard.
+      updatePeriodMillis: 3_600_000,
     },
   ],
 };

@@ -2,9 +2,11 @@ import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { useMemo } from 'react';
+
+import { Countdown } from '../../src/components/Countdown';
 import { SkyBackground } from '../../src/components/SkyBackground';
 import { SunPath } from '../../src/components/SunPath';
-import { useMemo } from 'react';
 
 import { addDays, usePrayerDay } from '../../src/hooks/usePrayerDay';
 import { formatHijri, hijriDate } from '../../src/services/hijri';
@@ -12,7 +14,7 @@ import { nextPrayer, prayerTimesFor, type PrayerKey, type PrayerTime } from '../
 import { ramadanActive, ramadanState } from '../../src/services/ramadan';
 import { useSettings } from '../../src/state/settings';
 import { fonts } from '../../src/theme/fonts';
-import { countdown, ui } from '../../src/theme/sky';
+import { ui } from '../../src/theme/sky';
 
 const FARD: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -21,35 +23,38 @@ export default function TodayScreen() {
   const lang = (i18n.language as 'ar' | 'fr' | 'en') ?? 'fr';
   const { width } = useWindowDimensions();
   const { settings, place, enginePlace, method } = useSettings();
-  const { now, day, times, period, sky } = usePrayerDay(1000); // compteur à la seconde
+  // L'écran se met à jour toutes les 30 s (le compte à rebours, lui, à la seconde, dans son propre composant)
+  const { now, day, times, period, sky, refresh } = usePrayerDay(30_000);
   const k = settings.textScale;
 
-  const get = (key: PrayerKey) => times.find((x) => x.key === key) as PrayerTime;
-  const next = nextPrayer(times, now);
+  // Horaires de demain : après l'Icha, la prochaine prière est le Fajr de demain (sans attendre minuit).
+  const tomorrow = useMemo(
+    () => prayerTimesFor(enginePlace, addDays(day, 1), { method, asrFactor: settings.asrFactor, highLatRule: settings.highLatRule }),
+    [enginePlace, day, method, settings.asrFactor, settings.highLatRule],
+  );
+  const nextToday = nextPrayer(times, now);
+  const next = nextToday ?? nextPrayer(tomorrow, now);
+  const afterIsha = !nextToday && !!next;
+  const shown = afterIsha ? tomorrow : times; // horaires du bandeau
+  const get = (key: PrayerKey) => shown.find((x) => x.key === key) as PrayerTime;
 
   // Ramadan : compte à rebours vers l'iftar ou l'imsak (horaires du lendemain après le Maghreb)
   const hijriToday = hijriDate(now, place.tz, settings.hijriOffset);
   const ramadanOn = ramadanActive(settings.ramadan, hijriToday);
-  const tomorrow = useMemo(
-    () => (ramadanOn ? prayerTimesFor(enginePlace, addDays(day, 1), { method, asrFactor: settings.asrFactor, highLatRule: settings.highLatRule }) : []),
-    [ramadanOn, enginePlace, day, method, settings.asrFactor, settings.highLatRule],
-  );
   const fast = ramadanOn ? ramadanState(times, tomorrow, now) : null;
 
   // À l'aube, ce qui compte est la fin du Fajr (lever du soleil).
-  const target = fast ? { at: fast.at, local: fast.local } : period === 'fajr' ? get('sunrise') : next;
-  const left = target?.at ? countdown(now, target.at) : null;
+  const sunrise = times.find((x) => x.key === 'sunrise');
+  const target = fast ? { at: fast.at, local: fast.local } : period === 'fajr' && sunrise ? sunrise : next;
+  const left = target?.at ?? null;
   // En-tête du bloc principal : quoi, et à quelle heure
   const eyebrow = fast
     ? t('ramadan.badge', { day: hijriToday.month === 9 ? hijriToday.day : '' }).trim()
-    : period === 'fajr' ? t('today.fajrEndsShort') : t('today.next');
+    : period === 'fajr' ? t('today.fajrEndsShort') : afterIsha ? `${t('today.next')} · ${t('today.tomorrow')}` : t('today.next');
   const targetName = fast
     ? t(fast.target === 'iftar' ? 'ramadan.iftar' : 'ramadan.imsak')
     : period === 'fajr' ? t('prayers.sunrise') : next ? t(`prayers.${next.key}`) : '';
 
-  // Compteur h:mm:ss (ou mm:ss sous l'heure), taille adaptée à la largeur de l'écran
-  const two = (n: number) => String(n).padStart(2, '0');
-  const clock = left ? (left.hours > 0 ? `${left.hours}:${two(left.minutes)}:${two(left.seconds)}` : `${two(left.minutes)}:${two(left.seconds)}`) : '';
   // L'heure de la prochaine prière est l'élément le plus grand de l'écran.
   const timeSize = Math.min(112 * k, Math.floor((width - 48) / 3.1));
 
@@ -82,7 +87,7 @@ export default function TodayScreen() {
             {target.local}
           </Text>
           <View style={styles.pill}>
-            <Text style={[styles.pillText, fonts.semibold, { fontSize: 17 * k }]}>{t('today.in', { clock })}</Text>
+            <Countdown to={left} onDone={refresh} format={(clock) => t('today.in', { clock })} style={[styles.pillText, fonts.semibold, { fontSize: 17 * k }]} />
           </View>
           {fast ? (
             <Text style={[styles.extra, fonts.regular, { fontSize: 13 * k }]}>{t('ramadan.line', { imsak: fast.imsak, iftar: fast.iftar })}</Text>
@@ -94,7 +99,7 @@ export default function TodayScreen() {
 
       <View style={styles.sun}>
         {/* largeur de l'écran - marges (2 x 24) + débord (2 x 10) */}
-        <SunPath times={times} now={now} labels={labels} width={width - 28} scale={k} highlight={fast?.target === 'iftar' ? 'maghrib' : next?.key} />
+        <SunPath times={times} now={now} labels={labels} width={width - 28} scale={k} highlight={fast?.target === 'iftar' ? 'maghrib' : afterIsha ? undefined : next?.key} />
       </View>
 
       <View style={[styles.sheet, { backgroundColor: sheet.background }]}>

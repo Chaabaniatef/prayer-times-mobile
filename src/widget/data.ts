@@ -18,10 +18,14 @@ const TEXTS: Record<AppLanguage, typeof fr> = { ar, en, fr };
 export interface WidgetData {
   rtl: boolean;
   city: string;
-  /** Prochaine prière (celle de demain après l'Icha). */
+  /** Date du jour, courte (« ven. 11 déc. »). */
+  date: string;
+  /** Prochaine prière (celle de demain après l'Icha). `title` : « Prochaine prière » (· demain). */
   next: { label: string; local: string; title: string };
+  /** Après l'Icha, la ligne des horaires montre ceux de demain. */
+  tomorrow: boolean;
   times: { key: PrayerKey; label: string; local: string; next: boolean; passed: boolean }[];
-  /** Haut et bas du ciel du moment. */
+  /** Haut et milieu du ciel du moment (sans la lueur claire de l'horizon : texte blanc lisible). */
   sky: { from: `#${string}`; to: `#${string}`; dark: boolean };
 }
 
@@ -31,27 +35,38 @@ export function widgetData(settings: Settings, now: Date, lang: AppLanguage = re
   const calc = { method, asrFactor: settings.asrFactor, highLatRule: settings.highLatRule };
   const today = localDay(place.tz, now);
   const times = prayerTimesFor(enginePlace, today, calc);
-  let next = nextPrayer(times, now);
-  if (!next) next = nextPrayer(prayerTimesFor(enginePlace, addDays(today, 1), calc), now);
+  const tomorrowTimes = prayerTimesFor(enginePlace, addDays(today, 1), calc);
+  const nextToday = nextPrayer(times, now);
+  const next = nextToday ?? nextPrayer(tomorrowTimes, now);
+  const tomorrow = !nextToday;
+  const shown = tomorrow ? tomorrowTimes : times;
   const label = (k: PrayerKey) => (tx.prayers as Record<string, string>)[k] ?? k;
   const { sky } = skyAt(times, now, false);
+  let date = '';
+  try {
+    date = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short', timeZone: place.tz }).format(now);
+  } catch {
+    date = today;
+  }
 
   return {
     rtl: lang === 'ar',
     city: lang === 'ar' && place.nameAr ? place.nameAr : place.name,
+    date,
     next: {
       label: next ? label(next.key) : '',
       local: next?.local ?? '',
-      title: tx.widget.next,
+      title: tomorrow ? `${tx.today.next} · ${tx.today.tomorrow}` : tx.today.next,
     },
+    tomorrow,
     times: FARD.map((k) => {
-      const t = times.find((x) => x.key === k);
+      const t = shown.find((x) => x.key === k);
       return {
         key: k, label: label(k), local: t?.local ?? '—',
-        next: next?.key === k && localDay(place.tz, next.at!) === today,
+        next: next?.key === k && !!next?.at && !!t?.at && next.at.getTime() === t.at.getTime(),
         passed: !!t?.at && t.at <= now,
       };
     }),
-    sky: { from: sky.colors[0] as `#${string}`, to: sky.colors[sky.colors.length - 1] as `#${string}`, dark: sky.sheet === 'dark' },
+    sky: { from: sky.colors[0] as `#${string}`, to: sky.colors[1] as `#${string}`, dark: sky.sheet === 'dark' },
   };
 }

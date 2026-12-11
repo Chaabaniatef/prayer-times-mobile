@@ -1,49 +1,85 @@
 /**
- * Widget Android « Prochaine prière » : ciel du moment, ville, prochaine prière en grand
- * et les 5 horaires du jour. Rendu natif par react-native-android-widget (pas de composants RN ici).
+ * Widget Android « Prochaine prière », compact, sur le ciel du moment.
+ *
+ *   ┌──────────────────┬─────────────────────┐
+ *   │ Tunis            │ Fajr         05:49  │
+ *   │ Prochaine prière │ Dohr         12:20  │
+ *   │ Asr              │▐Asr          14:45 ▌│  ← prochaine : bande blanche
+ *   │ 14:45            │ Maghreb      17:06  │
+ *   │ ven. 11 déc.     │ Icha         18:37  │
+ *   └──────────────────┴─────────────────────┘
+ *
+ * Deux colonnes qui remplissent toute la hauteur (pas d'espace vide), inversées en arabe.
+ * Rendu natif par react-native-android-widget : pas de row-reverse, on inverse l'ordre des éléments.
  */
+import type { ReactElement } from 'react';
 import { FlexWidget, TextWidget } from 'react-native-android-widget';
 
 import type { WidgetData } from './data';
 
 const WHITE = '#FFFFFF';
+const DIM = 'rgba(255, 255, 255, 0.78)';
+const FAINT = 'rgba(255, 255, 255, 0.5)';
+const INK = '#1A1747';
+const LIGHT = 'ReadexPro_200ExtraLight';
 const FONT = 'ReadexPro_400Regular';
-const FONT_BOLD = 'ReadexPro_600SemiBold';
+const BOLD = 'ReadexPro_600SemiBold';
+
+const ordered = (rtl: boolean, items: ReactElement[]) => (rtl ? [...items].reverse() : items);
 
 export function NextPrayerWidget({ data }: { data: WidgetData }) {
-  // Les widgets ne connaissent pas row-reverse : on inverse l'ordre en arabe.
-  const row = data.rtl ? [...data.times].reverse() : data.times;
-  const cityText = <TextWidget key="city" text={data.city} style={{ fontSize: 14, fontFamily: FONT_BOLD, color: WHITE }} />;
-  const nextText = (
-    <TextWidget key="next" text={`${data.next.title} ${data.next.label} · ${data.next.local}`} style={{ fontSize: 13, fontFamily: FONT, color: WHITE }} />
+  const align = data.rtl ? 'flex-end' : 'flex-start';
+  const left = (
+    <FlexWidget
+      key="next"
+      style={{ flex: 5, height: 'match_parent', flexDirection: 'column', justifyContent: 'space-between', alignItems: align, paddingVertical: 2 }}
+    >
+      <TextWidget text={data.city} maxLines={1} truncate="END" style={{ fontSize: 13, fontFamily: BOLD, color: WHITE }} />
+      <FlexWidget style={{ flexDirection: 'column', alignItems: align }}>
+        <TextWidget text={data.next.title} maxLines={1} style={{ fontSize: 10, fontFamily: FONT, color: DIM }} />
+        <TextWidget text={data.next.label} maxLines={1} style={{ fontSize: 18, fontFamily: BOLD, color: WHITE }} />
+        <TextWidget text={data.next.local} maxLines={1} style={{ fontSize: 38, fontFamily: LIGHT, color: WHITE }} />
+      </FlexWidget>
+      <TextWidget text={data.date} maxLines={1} truncate="END" style={{ fontSize: 10, fontFamily: FONT, color: DIM }} />
+    </FlexWidget>
   );
+
+  const right = (
+    <FlexWidget
+      key="list"
+      style={{
+        flex: 6, height: 'match_parent', flexDirection: 'column', justifyContent: 'space-between',
+        backgroundColor: 'rgba(255, 255, 255, 0.14)', borderRadius: 16, padding: 4,
+      }}
+    >
+      {data.times.map((t) => (
+        <FlexWidget
+          key={t.key}
+          style={{
+            width: 'match_parent', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+            paddingHorizontal: 9, paddingVertical: 2, borderRadius: 10,
+            backgroundColor: t.next ? WHITE : 'rgba(255, 255, 255, 0)',
+          }}
+        >
+          {ordered(data.rtl, [
+            <TextWidget key="n" text={t.label} style={{ fontSize: 12, fontFamily: t.next ? BOLD : FONT, color: t.next ? INK : t.passed ? FAINT : WHITE }} />,
+            <TextWidget key="t" text={t.local} style={{ fontSize: 13, fontFamily: BOLD, color: t.next ? INK : t.passed ? FAINT : WHITE }} />,
+          ])}
+        </FlexWidget>
+      ))}
+    </FlexWidget>
+  );
+
   return (
     <FlexWidget
       clickAction="OPEN_APP"
       style={{
-        height: 'match_parent', width: 'match_parent', borderRadius: 24, padding: 14,
+        height: 'match_parent', width: 'match_parent', borderRadius: 22, padding: 10,
         backgroundGradient: { from: data.sky.from, to: data.sky.to, orientation: 'TOP_BOTTOM' },
-        flexDirection: 'column', justifyContent: 'space-between',
+        flexDirection: 'row', flexGap: 10,
       }}
     >
-      <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: 'match_parent' }}>
-        {data.rtl ? [nextText, cityText] : [cityText, nextText]}
-      </FlexWidget>
-
-      <FlexWidget style={{ flexDirection: 'row', justifyContent: 'space-between', width: 'match_parent' }}>
-        {row.map((t) => (
-          <FlexWidget
-            key={t.key}
-            style={{
-              flexDirection: 'column', alignItems: 'center', paddingVertical: 6, paddingHorizontal: 6, borderRadius: 12,
-              backgroundColor: t.next ? WHITE : 'rgba(255, 255, 255, 0)',
-            }}
-          >
-            <TextWidget text={t.label} style={{ fontSize: 11, fontFamily: FONT, color: t.next ? '#1A1747' : t.passed ? 'rgba(255, 255, 255, 0.6)' : WHITE }} />
-            <TextWidget text={t.local} style={{ fontSize: 15, fontFamily: FONT_BOLD, color: t.next ? '#1A1747' : t.passed ? 'rgba(255, 255, 255, 0.6)' : WHITE }} />
-          </FlexWidget>
-        ))}
-      </FlexWidget>
+      {ordered(data.rtl, [left, right])}
     </FlexWidget>
   );
 }

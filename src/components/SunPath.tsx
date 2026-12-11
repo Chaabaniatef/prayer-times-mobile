@@ -1,4 +1,7 @@
-import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
+import { StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
+
+import { fonts } from '../theme/fonts';
 
 import type { PrayerTime } from '../services/prayerTimes';
 import { ui } from '../theme/sky';
@@ -16,6 +19,7 @@ interface Props {
 }
 
 type Pt = { x: number; y: number };
+const BOX_WIDTH = 92;
 
 /**
  * Course du soleil sur la journée.
@@ -71,40 +75,62 @@ export function SunPath({ times, now, labels, width, height = 128, scale = 1, hi
     if (t(key) !== undefined) marks.push({ key, p, ly, anchor });
   };
   add('fajr', fajrPt, below + 16, 'start');
-  add('sunrise', risePt, horizon - 10);
+  add('sunrise', risePt, horizon - 12);
   add('dhuhr', day(t('dhuhr') ?? 0), day(t('dhuhr') ?? 0).y - 10);
   add('asr', day(t('asr') ?? 0), day(t('asr') ?? 0).y - 10);
-  add('maghrib', setPt, horizon - 10);
+  add('maghrib', setPt, horizon - 12);
   add('isha', ishaPt, below + 16, 'end');
 
+  // Les noms sont des <Text> React Native posés sur le dessin (et non du texte SVG) :
+  // l'arabe y est correctement lié et orienté, comme partout ailleurs dans l'app.
+  const BOX = BOX_WIDTH;
   return (
-    <Svg width={width} height={height}>
-      <Line x1={0} y1={horizon} x2={width} y2={horizon} stroke="rgba(255,255,255,0.45)" />
-      <Path d={arc} fill="none" stroke="rgba(255,255,255,0.67)" strokeWidth={1.5} strokeDasharray="3 4" />
-      <Path d={night} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth={1.5} strokeDasharray="2 4" />
+    // direction ltr : le dessin n'est pas inversé en arabe, les positions des noms ne doivent pas l'être non plus
+    <View style={{ width, height, direction: 'ltr' }}>
+      <Svg width={width} height={height}>
+        <Line x1={0} y1={horizon} x2={width} y2={horizon} stroke="rgba(255,255,255,0.45)" />
+        <Path d={arc} fill="none" stroke="rgba(255,255,255,0.67)" strokeWidth={1.5} strokeDasharray="3 4" />
+        <Path d={night} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth={1.5} strokeDasharray="2 4" />
+        {marks.map(({ key, p }) => {
+          const passed = (t(key) ?? 0) <= nowMs;
+          const secondary = key === 'sunrise';
+          const hot = key === highlight;
+          return [
+            hot ? <Circle key={`${key}-h`} cx={p.x} cy={p.y} r={8} fill="none" stroke={ui.sun} strokeWidth={2} /> : null,
+            <Circle key={`${key}-c`} cx={p.x} cy={p.y} r={secondary ? 2.5 : 3.5} fill={passed ? ui.onSky : 'none'} stroke={ui.onSky} strokeWidth={1.5} />,
+          ];
+        })}
+        {up && <Circle cx={sun.x} cy={sun.y} r={17} fill={ui.sun} fillOpacity={0.25} />}
+        <Circle cx={sun.x} cy={sun.y} r={up ? 8.5 : 6} fill={ui.sun} fillOpacity={up ? 1 : 0.6} />
+      </Svg>
       {marks.map(({ key, p, ly, anchor }) => {
-        const passed = (t(key) ?? 0) <= nowMs;
-        const secondary = key === 'sunrise'; // le lever n'est pas une prière
+        const secondary = key === 'sunrise';
         const hot = key === highlight;
-        return [
-          hot ? <Circle key={`${key}-h`} cx={p.x} cy={p.y} r={8} fill="none" stroke={ui.sun} strokeWidth={2} /> : null,
-          <Circle key={`${key}-c`} cx={p.x} cy={p.y} r={secondary ? 2.5 : 3.5} fill={passed ? ui.onSky : 'none'} stroke={ui.onSky} strokeWidth={1.5} />,
-          <SvgText
+        const size = (secondary ? 10 : hot ? 12.5 : 11) * scale;
+        const below = ly > p.y;
+        const y = hot ? (below ? ly + 4 : ly - 4) : ly;
+        // Boîte centrée sur le point, gardée dans la largeur du dessin ; ly est la ligne de base du texte.
+        const center = anchor === 'start' ? p.x + BOX / 2 - 8 : anchor === 'end' ? p.x - BOX / 2 + 8 : p.x;
+        const left = Math.min(Math.max(center - BOX / 2, 0), width - BOX);
+        return (
+          <Text
             key={`${key}-t`}
-            x={anchor === 'start' ? p.x - 4 : anchor === 'end' ? p.x + 4 : p.x}
-            y={hot ? (ly < p.y ? ly - 4 : ly + 4) : ly}
-            fontSize={(secondary ? 10 : hot ? 12.5 : 11) * scale}
-            fontFamily={hot ? 'ReadexPro_600SemiBold' : 'ReadexPro_400Regular'}
-            fill={hot ? ui.sun : ui.onSky}
-            fillOpacity={secondary ? 0.75 : 1}
-            textAnchor={anchor}
+            numberOfLines={1}
+            style={[
+              styles.label,
+              hot ? fonts.semibold : fonts.regular,
+              { left, top: y - size * 1.05, fontSize: size, lineHeight: size * 1.3, color: hot ? ui.sun : ui.onSky, opacity: secondary ? 0.75 : 1 },
+              anchor === 'start' ? { textAlign: 'left' } : anchor === 'end' ? { textAlign: 'right' } : null,
+            ]}
           >
             {labels[key]}
-          </SvgText>,
-        ];
+          </Text>
+        );
       })}
-      {up && <Circle cx={sun.x} cy={sun.y} r={17} fill={ui.sun} fillOpacity={0.25} />}
-      <Circle cx={sun.x} cy={sun.y} r={up ? 8.5 : 6} fill={ui.sun} fillOpacity={up ? 1 : 0.6} />
-    </Svg>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  label: { position: 'absolute', width: BOX_WIDTH, textAlign: 'center' },
+});

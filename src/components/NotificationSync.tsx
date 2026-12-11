@@ -13,6 +13,9 @@ import { useSettings } from '../state/settings';
 import { updateWidget } from '../widget/update';
 
 const DAYS_AHEAD = 10;
+/** Au retour dans l'app, on ne reprogramme que si quelque chose a changé ou après 6 h (batterie). */
+const MIN_RERUN_MS = 6 * 3_600_000;
+let last: { sig: string; at: number } | null = null;
 
 /**
  * Au démarrage, au retour dans l'app et à chaque changement de réglage :
@@ -27,6 +30,10 @@ export function NotificationSync() {
     const run = () => {
       const now = new Date();
       const today = localDay(enginePlace.tz, now);
+      updateWidget(settings).catch(() => undefined); // léger : toujours à jour à l'ouverture
+      const sig = JSON.stringify([settings, method, today]);
+      if (last && last.sig === sig && now.getTime() - last.at < MIN_RERUN_MS) return;
+      last = { sig, at: now.getTime() };
       const dates = Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i));
       const days = dates.map((d) => prayerTimesFor(enginePlace, d, { method, asrFactor: settings.asrFactor, highLatRule: settings.highLatRule }));
 
@@ -61,7 +68,6 @@ export function NotificationSync() {
         stopOngoing().catch(() => undefined);
       }
 
-      updateWidget(settings).catch(() => undefined);
     };
     run();
     const sub = AppState.addEventListener('change', (s) => s === 'active' && run());

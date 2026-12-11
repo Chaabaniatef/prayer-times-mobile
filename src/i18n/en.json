@@ -27,7 +27,8 @@
     "notAvailable": "This time does not occur today at this latitude.",
     "next": "Next prayer",
     "fajrEndsShort": "End of Fajr",
-    "in": "in {{clock}}"
+    "in": "in {{clock}}",
+    "tomorrow": "tomorrow"
   },
   "qibla": {
     "title": "Qibla",

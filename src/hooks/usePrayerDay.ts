@@ -17,8 +17,8 @@ export function addDays(day: string, n: number): string {
 }
 
 /** Horaires du jour, ciel du moment et heure courante, d'après les réglages. */
-export function usePrayerDay(tickMs = 30_000): { now: Date; day: string; times: PrayerTime[]; period: SkyPeriod; sky: Sky; method: string } {
-  const now = useNow(tickMs);
+export function usePrayerDay(tickMs = 30_000): { now: Date; day: string; times: PrayerTime[]; period: SkyPeriod; sky: Sky; method: string; refresh: () => void } {
+  const { now, refresh } = useNow(tickMs);
   const { enginePlace, method, settings } = useSettings();
   const day = localDay(enginePlace.tz, now);
   const times = useMemo(
@@ -26,5 +26,5 @@ export function usePrayerDay(tickMs = 30_000): { now: Date; day: string; times: 
     [enginePlace, day, method, settings.asrFactor, settings.highLatRule],
   );
   const { period, sky } = skyAt(times, now, settings.animatedSky);
-  return { now, day, times, period, sky, method };
+  return { now, day, times, period, sky, method, refresh };
 }

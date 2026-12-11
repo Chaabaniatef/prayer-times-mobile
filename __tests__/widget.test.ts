@@ -16,5 +16,9 @@ test("widget : après l'Icha, le Fajr de demain, en arabe", () => {
   expect(d.rtl).toBe(true);
   expect(d.city).toBe('تونس');
   expect(d.next.label).toBe('الفجر');
-  expect(d.times.some((x) => x.next)).toBe(false);
+  // Après l'Icha : horaires de demain, Fajr mis en avant
+  expect(d.tomorrow).toBe(true);
+  expect(d.times.find((x) => x.next)?.key).toBe('fajr');
+  expect(d.times.find((x) => x.key === 'fajr')?.passed).toBe(false);
+  expect(d.next.title).toContain('غدًا');
 });

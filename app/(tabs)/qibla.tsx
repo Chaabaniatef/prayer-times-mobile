@@ -5,6 +5,7 @@ import Svg, { Circle, G, Line, Text as SvgText } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
 import { SkyBackground } from '../../src/components/SkyBackground';
+import { useActive } from '../../src/hooks/useActive';
 import { usePrayerDay } from '../../src/hooks/usePrayerDay';
 import { distanceToKaabaKm, needleRotation, qiblaBearing } from '../../src/services/qibla';
 import { useSettings } from '../../src/state/settings';
@@ -13,27 +14,35 @@ import { ui } from '../../src/theme/sky';
 
 type Compass = { state: 'loading' } | { state: 'ok'; heading: number; accuracy: number } | { state: 'none' } | { state: 'denied' };
 
-/** Cap vrai du téléphone (expo-location), mis à jour en continu. */
+/**
+ * Cap vrai du téléphone (expo-location), mis à jour en continu.
+ * La boussole (et la localisation qu'elle utilise) ne tourne que quand l'écran Qibla est visible :
+ * les onglets restent montés, sans cela le capteur consommerait la batterie en permanence.
+ */
 function useHeading(): Compass {
+  const active = useActive();
   const [c, setC] = useState<Compass>({ state: Platform.OS === 'web' ? 'none' : 'loading' });
   useEffect(() => {
-    if (Platform.OS === 'web') return;
+    if (Platform.OS === 'web' || !active) return;
     let sub: Location.LocationSubscription | undefined;
     let cancelled = false;
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') return setC({ state: 'denied' });
       try {
-        sub = await Location.watchHeadingAsync((h) => {
+        const s = await Location.watchHeadingAsync((h) => {
           const heading = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
           if (!cancelled) setC({ state: 'ok', heading, accuracy: h.accuracy });
         });
+        // Écran quitté pendant l'attente : on coupe tout de suite.
+        if (cancelled) s.remove();
+        else sub = s;
       } catch {
         setC({ state: 'none' });
       }
     })();
     return () => { cancelled = true; sub?.remove(); };
-  }, []);
+  }, [active]);
   return c;
 }
 

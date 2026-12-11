@@ -32,7 +32,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.today'), tabBarIcon: icon('sunny-outline') }} />
       <Tabs.Screen name="qibla" options={{ title: t('tabs.qibla'), tabBarIcon: icon('compass-outline') }} />
-      <Tabs.Screen name="calendar" options={{ title: t('tabs.calendar'), tabBarIcon: icon('calendar-outline'), href: null /* masqué pour le moment */ }} />
+      <Tabs.Screen name="calendar" options={{ title: t('tabs.calendar'), tabBarIcon: icon('calendar-outline') }} />
       <Tabs.Screen name="settings" options={{ title: t('tabs.settings'), tabBarIcon: icon('options-outline') }} />
     </Tabs>
   );
