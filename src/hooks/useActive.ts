@@ -9,10 +9,15 @@ import { AppState } from 'react-native';
  */
 export function useActive(): boolean {
   const focused = useIsFocused();
-  const [foreground, setForeground] = useState(AppState.currentState === 'active' || AppState.currentState == null);
+  // Seul « background » coupe : sur Android l'état initial peut être « unknown », et sur iOS
+  // la fenêtre d'autorisation de localisation passe l'app en « inactive » le temps de répondre.
+  const [foreground, setForeground] = useState(isForeground(AppState.currentState));
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (s) => setForeground(s === 'active'));
+    setForeground(isForeground(AppState.currentState)); // changement survenu avant l'abonnement
+    const sub = AppState.addEventListener('change', (s) => setForeground(isForeground(s)));
     return () => sub.remove();
   }, []);
   return focused && foreground;
 }
+
+const isForeground = (s: string | null | undefined) => s !== 'background';

@@ -43,7 +43,8 @@
     "hint": "Tournez le téléphone jusqu'à ce que le point doré soit en haut.",
     "calibrate": "Faites un 8 avec le téléphone pour calibrer la boussole.",
     "noCompass": "Pas de boussole ici : orientez-vous avec l'angle depuis le nord.",
-    "denied": "Autorisez la localisation pour utiliser la boussole."
+    "denied": "Autorisez la localisation pour utiliser la boussole.",
+    "searching": "Recherche du nord…"
   },
   "settings": {
     "title": "Réglages",

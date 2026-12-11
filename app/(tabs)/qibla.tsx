@@ -26,22 +26,33 @@ function useHeading(): Compass {
     if (Platform.OS === 'web' || !active) return;
     let sub: Location.LocationSubscription | undefined;
     let cancelled = false;
+    let got = false;
+    // Aucun cap reçu après 5 s : capteur absent ou bloqué, on le dit au lieu de laisser le cadran figé.
+    const timer = setTimeout(() => { if (!cancelled && !got) setC((p) => (p.state === 'ok' ? p : { state: 'none' })); }, 5000);
     (async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') return setC({ state: 'denied' });
       try {
+        let { status } = await Location.getForegroundPermissionsAsync();
+        if (status !== 'granted') ({ status } = await Location.requestForegroundPermissionsAsync());
+        if (cancelled) return;
+        if (status !== 'granted') return setC({ state: 'denied' });
         const s = await Location.watchHeadingAsync((h) => {
+          if (cancelled) return;
           const heading = h.trueHeading >= 0 ? h.trueHeading : h.magHeading;
-          if (!cancelled) setC({ state: 'ok', heading, accuracy: h.accuracy });
+          if (heading == null || Number.isNaN(heading) || heading < 0) return;
+          got = true;
+          setC((p) =>
+            // Évite de redessiner le cadran pour des variations de moins d'un degré.
+            p.state === 'ok' && Math.abs(p.heading - heading) < 1 && p.accuracy === h.accuracy ? p : { state: 'ok', heading, accuracy: h.accuracy },
+          );
         });
         // Écran quitté pendant l'attente : on coupe tout de suite.
         if (cancelled) s.remove();
         else sub = s;
       } catch {
-        setC({ state: 'none' });
+        if (!cancelled) setC({ state: 'none' });
       }
     })();
-    return () => { cancelled = true; sub?.remove(); };
+    return () => { cancelled = true; clearTimeout(timer); sub?.remove(); };
   }, [active]);
   return c;
 }
@@ -98,7 +109,7 @@ export default function QiblaScreen() {
 
       <Text style={[styles.deg, fonts.extralight]}>{fmt(bearing, 1)}°</Text>
       <Text style={[styles.hint, fonts.regular, { fontSize: 14 * k, lineHeight: 20 * k }]}>
-        {compass.state === 'ok' ? (quality === 'bad' ? t('qibla.calibrate') : t('qibla.hint')) : compass.state === 'denied' ? t('qibla.denied') : compass.state === 'none' ? `${t('qibla.fromNorth')}. ${t('qibla.noCompass')}` : ''}
+        {compass.state === 'ok' ? (quality === 'bad' ? t('qibla.calibrate') : t('qibla.hint')) : compass.state === 'denied' ? t('qibla.denied') : compass.state === 'none' ? `${t('qibla.fromNorth')}. ${t('qibla.noCompass')}` : t('qibla.searching')}
       </Text>
 
       <View style={styles.sheet}>

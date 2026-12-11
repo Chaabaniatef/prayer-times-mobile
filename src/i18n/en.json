@@ -43,7 +43,8 @@
     "hint": "Turn your phone until the gold dot is at the top.",
     "calibrate": "Move your phone in a figure 8 to calibrate the compass.",
     "noCompass": "No compass here: use the angle from north.",
-    "denied": "Allow location to use the compass."
+    "denied": "Allow location to use the compass.",
+    "searching": "Finding north…"
   },
   "settings": {
     "title": "Settings",
